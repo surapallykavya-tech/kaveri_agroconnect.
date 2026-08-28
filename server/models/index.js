@@ -1,0 +1,14 @@
+import mongoose from 'mongoose';
+
+const userSchema = new mongoose.Schema({ name: { type: String, required: true, trim: true }, email: { type: String, required: true, unique: true, lowercase: true, index: true }, password: { type: String, required: true, select: false }, role: { type: String, enum: ['farmer', 'customer', 'admin'], default: 'customer' }, location: String, verified: { type: Boolean, default: false } }, { timestamps: true });
+const productSchema = new mongoose.Schema({ name: { type: String, required: true, index: true }, category: { type: String, required: true, index: true }, description: String, price: { type: Number, required: true, min: 0.01 }, quantity: { type: Number, required: true, min: 0 }, unit: { type: String, default: 'kg' }, minOrder: { type: Number, default: 1, min: 1 }, harvestDate: Date, freshness: String, quality: { type: String, default: 'Grade A' }, organic: Boolean, location: String, delivery: Boolean, pickup: Boolean, image: String, farmer: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true } }, { timestamps: true });
+const orderSchema = new mongoose.Schema({ customer: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true }, items: [{ product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product' }, name: String, quantity: Number, price: Number, unit: String }], total: Number, status: { type: String, enum: ['Pending', 'Accepted', 'Preparing', 'Ready for Dispatch', 'Out for Delivery', 'Delivered', 'Cancelled', 'Rejected'], default: 'Pending' }, paymentStatus: { type: String, enum: ['Pending', 'Paid', 'Failed', 'Refunded'], default: 'Pending' }, deliveryMethod: { type: String, enum: ['delivery', 'pickup'], default: 'delivery' } }, { timestamps: true });
+const marketPriceSchema = new mongoose.Schema({ crop: { type: String, required: true, index: true }, current: Number, previous: Number, demand: String, window: String, history: [{ date: Date, price: Number }] }, { timestamps: true });
+const qualityReportSchema = new mongoose.Schema({ user: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }, feedType: String, storage: String, moisture: String, result: String, flags: [String], indicators: [String], advisory: String, prototype: { type: Boolean, default: true } }, { timestamps: true });
+const reviewSchema = new mongoose.Schema({ product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product' }, customer: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }, rating: { type: Number, min: 1, max: 5 }, comment: String }, { timestamps: true });
+export const User = mongoose.model('User', userSchema);
+export const Product = mongoose.model('Product', productSchema);
+export const Order = mongoose.model('Order', orderSchema);
+export const MarketPrice = mongoose.model('MarketPrice', marketPriceSchema);
+export const QualityReport = mongoose.model('QualityReport', qualityReportSchema);
+export const Review = mongoose.model('Review', reviewSchema);
